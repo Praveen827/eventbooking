@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Banquet Hall Booking System</title>
+  <style>
+    :root {
+      --overlay: rgba(0,0,0,.45);
+      --card-bg: rgba(255,255,255,.10);
+      --card-border: rgba(255,255,255,.18);
+      --accent: #8b5cf6;
+      --accent-2: #22c55e;
+      --text: #f8fafc;
+      --danger: #ef4444;
+      --notice-bg: rgba(34,197,94,.18);
+      --warn-bg: rgba(239,68,68,.18);
+    }
+
+    /* Background: attempt multiple filenames; browser uses first available */
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color: var(--text);
+      background-image:
+        url('background.jpg.png'),
+        url('hall_bg.png'),
+        linear-gradient(180deg, rgba(10,10,25,.65), rgba(10,10,25,.65));
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      position: relative;
+    }
+
+    /* subtle overlay so white text is readable */
+    body::before{
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap{ position: relative; z-index: 1; min-height: 100%; display:flex; flex-direction:column; }
+    header{ display:flex; align-items:center; gap:12px; padding:24px 16px; color:var(--text); }
+    header .title{ font-size: clamp(1.2rem, 1.4rem + 1vw, 2rem); font-weight: 800; }
+    header .subtitle{ opacity:.95; font-weight:500; font-size: .95rem; }
+
+    .container{ padding: 0 16px 48px; display:grid; grid-template-columns: 1fr; gap: 16px; }
+    @media(min-width: 980px){ .container{ grid-template-columns: 1.2fr .8fr; gap: 20px; padding: 0 24px 64px; } }
+
+    .card{
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    }
+    .card h2{ margin: 6px 0 14px; font-size: 1.25rem; }
+
+    .row{ display:grid; grid-template-columns: 1fr; gap:12px; }
+    @media(min-width:700px){ .row.two{ grid-template-columns: repeat(2,1fr); } }
+
+    label{ font-size:.9rem; font-weight:600; margin-bottom:6px; display:block; color: #f8fafc; }
+    input, select, textarea{ width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color:var(--text); outline: none; font-size: .95rem; }
+    input::placeholder, textarea::placeholder{ color: rgba(255,255,255,.7); }
+    textarea{ resize: vertical; min-height: 80px; }
+
+    .actions{ display:flex; flex-wrap: wrap; gap:10px; margin-top: 8px; }
+    .btn{ border:0; border-radius: 999px; padding: 10px 16px; font-weight:700; cursor:pointer; }
+    .btn.primary{ background: var(--accent); color: #fff; }
+    .btn.secondary{ background: rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.12); }
+    .btn.danger{ background: var(--danger); color:#fff; }
+
+    table{ width:100%; border-collapse: collapse; color:var(--text); font-size:.95rem; }
+    th, td{ padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,.06); text-align:left; vertical-align: middle; }
+    th{ font-weight:700; opacity:.95; font-size:.95rem; }
+    tr:hover td{ background: rgba(255,255,255,.02); }
+
+    .notice{ padding: 10px 12px; border-radius: 12px; font-weight:700; margin-top: 10px; display:inline-block; }
+    .notice.success{ background: var(--notice-bg); border:1px solid rgba(34,197,94,.45); color:#eaffea; }
+    .notice.warn{ background: var(--warn-bg); border:1px solid rgba(239,68,68,.5); color:#ffecec; }
+    .muted{ opacity:.9; font-size:.9rem; color: rgba(255,255,255,.9); }
+
+    .img-preview { margin-top: 12px; text-align:center; }
+    .img-preview img { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.08); }
+
+    /* small responsive tweaks */
+    @media (max-width: 480px) {
+      header { padding: 16px; }
+      .card { padding: 12px; border-radius: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="title">Banquet Hall Booking System</div>
+        <div class="subtitle">Book your event with flexible start & end date + time</div>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- Booking Form -->
+      <div class="card" aria-labelledby="book-head">
+        <h2 id="book-head">Book a Slot</h2>
+
+        <div class="row two">
+          <div>
+            <label for="name">Your Name</label>
+            <input type="text" id="name" placeholder="Enter your name" autocomplete="name">
+          </div>
+          <div>
+            <label for="contact">Contact</label>
+            <input type="text" id="contact" placeholder="Phone or Email" autocomplete="tel email">
+          </div>
+        </div>
+
+        <div class="row two" style="margin-top:10px;">
+          <div>
+            <label for="eventType">Event</label>
+            <input type="text" id="eventType" placeholder="Wedding, Party, Meeting">
+          </div>
+          <div class="muted" style="padding-top: 24px; font-size:.88rem;">
+            Choose start and end date & time using the controls below.
+          </div>
+        </div>
+
+        <div class="row two" style="margin-top:12px;">
+          <div>
+            <label for="start">Start Date & Time</label>
+            <input type="datetime-local" id="start">
+          </div>
+          <div>
+            <label for="end">End Date & Time</label>
+            <input type="datetime-local" id="end">
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" onclick="book()">Book Now</button>
+          <button class="btn secondary" onclick="clearAll()">Clear Bookings</button>
+        </div>
+
+        <div id="message" aria-live="polite"></div>
+
+        <!-- show the actual background image file as preview below (helpful to check which file loads) -->
+        <div class="img-preview">
+          <div class="muted">Preview of the image used as page background (if present in the same folder):</div>
+          <img id="bgPreview" src="background.jpg.png" alt="Background preview (background.jpg.png or hall_bg.png)">
+        </div>
+      </div>
+
+      <!-- Bookings List -->
+      <div class="card" aria-labelledby="list-head">
+        <h2 id="list-head">Bookings</h2>
+        <table id="bookingTable" aria-describedby="list-head">
+          <thead>
+            <tr><th>Name</th><th>Event</th><th>Start</th><th>End</th><th>Contact</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="emptyMsg" class="muted" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Use localStorage to persist bookings between reloads
+  const STORAGE_KEY = 'banquet_bookings_v1';
+  let bookings = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+  // initialize preview image: try first file, otherwise fallback to second
+  (function setPreviewImage() {
+    const preview = document.getElementById('bgPreview');
+    // Attempt to load first image; if it 404s, switch to fallback
+    const trySrcs = ['background.jpg.png', 'hall_bg.png'];
+    let idx = 0;
+    function tryNext() {
+      if (idx >= trySrcs.length) return;
+      preview.src = trySrcs[idx++];
+    }
+    // quick technique: if first fails, set fallback
+    preview.addEventListener('error', () => {
+      if (idx < trySrcs.length) tryNext();
+    });
+    // start with first
+    tryNext();
+  })();
+
+  function showMessage(html, type = 'success', autoClear = true) {
+    const msg = document.getElementById('message');
+    msg.innerHTML = `<div class="notice ${type === 'warn' ? 'warn' : 'success'}">${html}</div>`;
+    if (autoClear) {
+      setTimeout(() => { msg.innerHTML = ''; }, 4000);
+    }
+  }
+
+  function renderBookings() {
+    const tbody = document.querySelector('#bookingTable tbody');
+    tbody.innerHTML = '';
+    if (!bookings || bookings.length === 0) {
+      document.getElementById('emptyMsg').textContent = 'No bookings yet — create the first one!';
+      return;
+    } else {
+      document.getElementById('emptyMsg').textContent = '';
+    }
+
+    bookings.forEach(b => {
+      const startStr = new Date(b.start).toLocaleString();
+      const endStr = new Date(b.end).toLocaleString();
+      const tr = document.createElement('tr');
+
+      tr.innerHTML = `
+        <td>${escapeHtml(b.name)}</td>
+        <td>${escapeHtml(b.eventType)}</td>
+        <td>${startStr}</td>
+        <td>${endStr}</td>
+        <td>${escapeHtml(b.contact)}</td>
+      `;
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  function escapeHtml(s = '') {
+    return s.replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function saveBookings() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+  }
+
+  function book() {
+    const name = document.getElementById('name').value.trim();
+    const contact = document.getElementById('contact').value.trim();
+    const eventType = document.getElementById('eventType').value.trim();
+    const start = document.getElementById('start').value;
+    const end = document.getElementById('end').value;
+
+    if (!name || !contact || !eventType || !start || !end) {
+      showMessage('Please fill all fields!', 'warn');
+      return;
+    }
+
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    if (isNaN(startDate) || isNaN(endDate)) {
+      showMessage('Invalid date/time selected!', 'warn');
+      return;
+    }
+    if (endDate <= startDate) {
+      showMessage('End time must be after start time!', 'warn');
+      return;
+    }
+
+    // overlap check
+    const clash = bookings.find(b => {
+      const bStart = new Date(b.start);
+      const bEnd = new Date(b.end);
+      // overlap if start < existing_end AND end > existing_start
+      return (startDate < bEnd && endDate > bStart);
+    });
+
+    if (clash) {
+      showMessage('This time range overlaps with an existing booking!', 'warn');
+      return;
+    }
+
+    const booking = { name, contact, eventType, start: startDate.toISOString(), end: endDate.toISOString() };
+    bookings.push(booking);
+    saveBookings();
+    renderBookings();
+
+    showMessage('Booking Successful!');
+    // clear form
+    document.getElementById('name').value = '';
+    document.getElementById('contact').value = '';
+    document.getElementById('eventType').value = '';
+    document.getElementById('start').value = '';
+    document.getElementById('end').value = '';
+  }
+
+  function clearAll() {
+    if (!confirm('Clear all bookings? This cannot be undone.')) return;
+    bookings = [];
+    saveBookings();
+    renderBookings();
+    showMessage('All bookings cleared.', 'success');
+  }
+
+  // initial render
+  renderBookings();
+</script>
+</body>
+</html>
